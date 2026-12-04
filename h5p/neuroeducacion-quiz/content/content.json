@@ -1,0 +1,110 @@
+{
+  "introPage": {
+    "showIntroPage": true,
+    "title": "Reto H5P: Neuroeducación y Procesos Cognitivos",
+    "introduction": "<p>Evalúa cómo se conectan las estructuras cerebrales con los procesos cognitivos y las estrategias de enseñanza basadas en evidencia.</p>",
+    "startButtonText": "Comenzar Reto H5P"
+  },
+  "progressType": "dots",
+  "passPercentage": 70,
+  "questions": [
+    {
+      "library": "H5P.MultiChoice 1.16",
+      "params": {
+        "question": "<p>¿Qué región cerebral lidera las funciones ejecutivas (memoria de trabajo, control inhibitorio y flexibilidad cognitiva) clave para la autorregulación en el aula?</p>",
+        "answers": [
+          {
+            "text": "Corteza Prefrontal (Lóbulo Frontal)",
+            "correct": true,
+            "tipsAndFeedback": {
+              "chosenFeedback": "¡Correcto! La corteza prefrontal coordina las funciones ejecutivas y se alinea con el principio DUA de acción y expresión."
+            }
+          },
+          {
+            "text": "Lóbulo Occipital (Corteza Estriada V1)",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "El lóbulo occipital procesa información visual y patrones gráficos, no las funciones ejecutivas."
+            }
+          },
+          {
+            "text": "Tronco Encefálico",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "El tronco encefálico regula funciones vitales autónomas y alerta basal."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "library": "H5P.TrueFalse 1.8",
+      "params": {
+        "question": "<p>Verdadero o Falso: El estrés crónico y el miedo en el aula activan la amígdala, lo que dificulta el paso de información hacia el hipocampo y la corteza prefrontal.</p>",
+        "correct": "true",
+        "behaviour": {
+          "feedbackOnCorrect": "¡Exacto! Un clima emocional seguro reduce el cortisol y favorece la consolidación de memoria en el hipocampo.",
+          "feedbackOnWrong": "En realidad es verdadero: la amenaza percibida provoca un secuestro amigdalino que bloquea el aprendizaje profundo."
+        }
+      }
+    },
+    {
+      "library": "H5P.MultiChoice 1.16",
+      "params": {
+        "question": "<p>Según la neurodidáctica del cálculo (Stanislas Dehaene), ¿qué estructura del lóbulo parietal sustenta el sentido numérico innato?</p>",
+        "answers": [
+          {
+            "text": "El Surco Intraparietal (IPS)",
+            "correct": true,
+            "tipsAndFeedback": {
+              "chosenFeedback": "¡Correcto! El Surco Intraparietal procesa magnitudes numéricas y relaciones espaciales."
+            }
+          },
+          {
+            "text": "El Área de Broca",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "El Área de Broca (lóbulo frontal inferior) se encarga principalmente de la producción del lenguaje."
+            }
+          },
+          {
+            "text": "La Vermis Cerebelosa",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "El cerebelo coordina la automatización motriz y procedimental."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "library": "H5P.MultiChoice 1.16",
+      "params": {
+        "question": "<p>¿Qué estrategia didáctica aprovecha directamente la automatización procedimental mediada por el cerebelo y los ganglios basales?</p>",
+        "answers": [
+          {
+            "text": "Práctica distribuida con retroalimentación inmediata y retos gamificados",
+            "correct": true,
+            "tipsAndFeedback": {
+              "chosenFeedback": "¡Excelente! La práctica deliberada espaciada automatiza destrezas y libera carga cognitiva prefrontal."
+            }
+          },
+          {
+            "text": "Lectura pasiva continua durante 3 horas seguidas",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "La lectura pasiva prolongada satura la memoria de trabajo y no genera feedback correctivo."
+            }
+          },
+          {
+            "text": "Separar estudiantes por 'hemisferio izquierdo o derecho'",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "Eso es un neuromito; ambos hemisferios trabajan integrados a través del cuerpo calloso."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

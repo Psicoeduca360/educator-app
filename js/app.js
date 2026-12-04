@@ -313,6 +313,50 @@ const laboratorioData = {
     }
 };
 
+// --- Laboratorio Comercial (Simuladores de Ventas, Neuroventas y Negociación) ---
+const comercialData = {
+    sales_360: {
+        id: 'sales_360',
+        title: "360° Sales — La Revolución del Vendedor Moderno",
+        category: "Venta Consultiva",
+        competencia: "Prospección, Diagnóstico & Cierre 360°",
+        objetivo: "Dominar el ciclo completo de la venta moderna conectando necesidades reales con propuestas de valor medibles.",
+        situacion: "Simulador interactivo gamificado con retos de prospección, manejo de objeciones y cierre estratégico.",
+        url: "modules/sales_360_game.html",
+        icon: "ph-chart-line-up"
+    },
+    sales_experience: {
+        id: 'sales_experience',
+        title: "360° Sales Experience — Entrenador de Negociación",
+        category: "Negociación & Cierre",
+        competencia: "Psicología del Comprador & Neuroventas",
+        objetivo: "Tomar decisiones comerciales bajo presión manteniendo margen, confianza y relación a largo plazo.",
+        situacion: "Escenarios inmersivos frente a compradores analíticos, escépticos y orientados al precio.",
+        url: "modules/sales_experience.html",
+        icon: "ph-handshake"
+    },
+    pitch_comercial: {
+        id: 'pitch_comercial',
+        title: "Pitch Comercial & Oratoria Persuasiva",
+        category: "Comunicación Comercial",
+        competencia: "Storytelling de Valor & Tono Vocal",
+        objetivo: "Estructurar un pitch de alto impacto en 90 segundos modulando pausas, énfasis y claridad comercial.",
+        situacion: "Presentación ejecutiva ante comité directivo para aprobar una inversión.",
+        url: "modules/voz_en_escena.html",
+        icon: "ph-microphone-stage"
+    },
+    diagnostico_cliente: {
+        id: 'diagnostico_cliente',
+        title: "Consultor Estratégico de Perfilamiento",
+        category: "Consultoría Comercial",
+        competencia: "Escucha Activa & Detección de Necesidades",
+        objetivo: "Identificar motivadores de compra y alinear soluciones personalizadas según el perfil del cliente.",
+        situacion: "Sesión de descubrimiento inicial con cliente indeciso.",
+        url: "modules/consultor_vocacional.html",
+        icon: "ph-compass"
+    }
+};
+
 // --- Biblioteca Psicoeduca (Recursos Filtrables) ---
 const libraryData = [
     { title: "Guía Práctica: Principios de Andragogía para Formadores", type: "Guía", topic: "Formación", icon: "ph-file-text", desc: "Manual para estructurar talleres interactivos dirigidos a adultos." },
@@ -793,13 +837,23 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         },
 
-        openExternalModule: (url) => {
+        grantXP: (amount) => {
+            const pts = Number(amount) || 0;
+            if (pts <= 0) return;
+            gameState.xp += pts;
+            updateUI();
+            saveGameState();
+            try { playSound('success'); } catch(e) {}
+        },
+
+        openExternalModule: (url, returnTarget = 'practica') => {
             playSound('click');
+            const backLabel = returnTarget === 'comercial' ? 'Volver al Laboratorio comercial' : 'Volver al Laboratorio';
             contentArea.innerHTML = `
                 <div class="view-animate" style="height: calc(100vh - 100px); display: flex; flex-direction: column;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-shrink: 0;">
-                        <button class="hero-btn" style="font-size: 13px; padding: 8px 16px; background: rgba(255,255,255,0.08); color: white;" onclick="app.navigate('practica')">
-                            <i class="ph-bold ph-arrow-left"></i> Volver al Laboratorio
+                        <button class="hero-btn" style="font-size: 13px; padding: 8px 16px; background: rgba(255,255,255,0.08); color: white;" onclick="app.navigate('${returnTarget}')">
+                            <i class="ph-bold ph-arrow-left"></i> ${backLabel}
                         </button>
                     </div>
                     <div style="flex: 1; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative;">
@@ -960,12 +1014,12 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                 </div>`;
             };
 
-            if ("inicio dashboard home".includes(query)) addResult('ph-squares-four', 'Inicio & Dashboard', 'Página principal', 'home');
+            if ("inicio home principal".includes(query)) addResult('ph-squares-four', 'INICIO', 'Página principal', 'home');
             if ("explora sectores docencia liderazgo formacion empleabilidad".includes(query)) addResult('ph-compass', 'Explora las 6 Verticales', 'Sectores profesionales', 'explora');
-            if ("rutas cursos microcursos biblioteca aprende".includes(query)) addResult('ph-books', 'Rutas & Cursos', 'Catálogo de aprendizaje', 'aprende');
-            if ("practica laboratorio simuladores casos roleplay".includes(query)) addResult('ph-flask', 'Laboratorio Psicoeduca', 'Simuladores prácticos', 'practica');
+            if ("rutas cursos microcursos biblioteca aprende cerebro neuroeducacion".includes(query)) addResult('ph-books', 'Aprendamos del Cerebro & Cursos', 'Neuroeducación 3D y catálogo', 'aprende');
+            if ("practica laboratorio experimental simuladores casos roleplay".includes(query)) addResult('ph-flask', 'Laboratorio Experimental', 'Simuladores prácticos', 'practica');
+            if ("comercial ventas neuroventas objeciones cierre negociacion".includes(query)) addResult('ph-briefcase', 'Laboratorio comercial', 'Simuladores de ventas y negociación', 'comercial');
             if ("evaluate diagnostico tests evaluacion".includes(query)) addResult('ph-exam', 'Diagnóstico & Evaluaciones', 'Centro de evaluación', 'evaluate');
-            if ("orientacion vocacional carrera profesional".includes(query)) addResult('ph-briefcase', 'Orientación Vocacional y Profesional', 'Plan de carrera', 'orientacion');
             if ("mi desarrollo perfil insignias progreso".includes(query)) addResult('ph-user-circle', 'Mi Desarrollo & Perfil', 'Tu progreso', 'profile');
 
             Object.values(routesData).forEach(r => {
@@ -979,6 +1033,20 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                     addResult(l.icon, l.title, `Simulador: ${l.category}`, 'practica');
                 }
             });
+
+            Object.values(comercialData).forEach(c => {
+                if (c.title.toLowerCase().includes(query) || c.competencia.toLowerCase().includes(query)) {
+                    addResult(c.icon, c.title, `Comercial: ${c.category}`, 'comercial');
+                }
+            });
+
+            if (window.H5PHost) {
+                window.H5PHost.getCatalog().forEach(h => {
+                    if (h.title.toLowerCase().includes(query) || (h.description && h.description.toLowerCase().includes(query)) || 'h5p'.includes(query)) {
+                        addResult('ph-cube-transparent', h.title, `Contenido H5P (${h.section})`, h.section);
+                    }
+                });
+            }
 
             if (resultsHtml) { resultsContainer.innerHTML = resultsHtml; resultsContainer.style.display = 'block'; } 
             else { resultsContainer.innerHTML = `<div style="padding: 15px; color: var(--text-secondary); text-align: center;">No se encontraron resultados para "${query}"</div>`; resultsContainer.style.display = 'block'; }
@@ -1310,6 +1378,9 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         frontal: {
             id: 'frontal',
             lobe: 'Lóbulo Frontal y Corteza Prefrontal',
+            location: 'Polo anterior del encéfalo, justo detrás de la frente (delante del surco central de Rolando).',
+            cognitiveProcessShort: 'Funciones Ejecutivas, Memoria de Trabajo y Atención Sostenida',
+            educationConnectionShort: 'Autorregulación, planificación de tareas, DUA y pausas activas.',
             title: 'Lóbulo Frontal y Corteza Prefrontal: Funciones Ejecutivas y Autorregulación en el Aula',
             subtitle: 'Neurobiología del control inhibitorio, memoria de trabajo, flexibilidad cognitiva y diseño curricular bajo el Diseño Universal para el Aprendizaje (DUA).',
             tag: 'NEUROEDUCACIÓN // FUNCIONES EJECUTIVAS & DUA',
@@ -1364,6 +1435,9 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         parietal: {
             id: 'parietal',
             lobe: 'Lóbulo Parietal',
+            location: 'Región superior y dorsal de ambos hemisferios, detrás del surco central y sobre el occipital.',
+            cognitiveProcessShort: 'Cognición Numérica, Integración Multisensorial y Visoespacialidad',
+            educationConnectionShort: 'Pensamiento matemático (método CPA), uso de manipulables y aprendizaje kinestésico.',
             title: 'Lóbulo Parietal: Integración Multisensorial y Neurodidáctica del Pensamiento Matemático',
             subtitle: 'El surco intraparietal y la cognición numérica, el homúnculo somatosensorial y el aprendizaje activo manipulativo.',
             tag: 'NEUROEDUCACIÓN // COGNICIÓN ESPACIAL & CÁLCULO',
@@ -1403,7 +1477,10 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         },
         temporal: {
             id: 'temporal',
-            lobe: 'Lóbulo Temporal y Sistema Límbico',
+            lobe: 'Lóbulo Temporal y Área de Wernicke',
+            location: 'Región lateral inferior de ambos hemisferios, debajo de la cisura de Silvio (a la altura de los oídos).',
+            cognitiveProcessShort: 'Comprensión Semántica del Lenguaje, Audición y Memoria Verbal',
+            educationConnectionShort: 'Aprendizaje significativo (Ausubel), storytelling pedagógico y escucha activa.',
             title: 'Lóbulo Temporal y Sistema Límbico: Memoria a Largo Plazo, Emoción y Comprensión del Lenguaje',
             subtitle: 'El eje hipocampo-amígdala, el área de Wernicke, la repetición espaciada y el papel catalizador de la emoción.',
             tag: 'NEUROEDUCACIÓN // MEMORIA, LENGUAJE & EMOCIÓN',
@@ -1444,6 +1521,9 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         occipital: {
             id: 'occipital',
             lobe: 'Lóbulo Occipital',
+            location: 'Polo posterior del encéfalo, en la parte trasera de la cabeza por encima del cerebelo.',
+            cognitiveProcessShort: 'Percepción Visual, Reconocimiento de Patrones y Lectura',
+            educationConnectionShort: 'Alfabetización (reciclaje neuronal), Codificación Dual (Paivio) y rúbricas visuales.',
             title: 'Lóbulo Occipital y Reciclaje Neuronal: De la Percepción Visual a la Alfabetización y Evaluación',
             subtitle: 'Procesamiento retinotópico, discriminación de patrones gráficos, reciclaje neuronal según Stanislas Dehaene y visual thinking.',
             tag: 'NEUROEDUCACIÓN // VISIÓN, LECTURA & EVALUACIÓN FORMATIVA',
@@ -1484,6 +1564,9 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         cerebelo: {
             id: 'cerebelo',
             lobe: 'Cerebelo y Tronco Encefálico',
+            location: 'Fosa craneal posterior inferior, debajo del lóbulo occipital y detrás del tronco encefálico.',
+            cognitiveProcessShort: 'Memoria Procedimental, Automatización y Corrección Predictiva',
+            educationConnectionShort: 'Gamificación con feedback inmediato, práctica distribuida y movimiento en clase.',
             title: 'El Cerebelo y los Ganglios Basales: Automatización Procedural, Fluidez y Aprendizaje Lúdico',
             subtitle: 'Del control del equilibrio a la sintonía fina del pensamiento: cómo el juego, la práctica deliberada y el movimiento potencian la cognición.',
             tag: 'NEUROEDUCACIÓN // LÚDICA, GAMIFICACIÓN & FLUJO',
@@ -1521,9 +1604,96 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                 </div>
             `
         },
+        broca: {
+            id: 'broca',
+            lobe: 'Área de Broca (Giro Frontal Inferior)',
+            location: 'Región inferior lateral del lóbulo frontal (predominantemente hemisferio izquierdo, áreas 44 y 45 de Brodmann).',
+            cognitiveProcessShort: 'Producción del Lenguaje, Articulación Sintáctica y Discurso',
+            educationConnectionShort: 'Aprendizaje dialógico, debates socráticos, oratoria estudiantil y enseñanza entre pares.',
+            title: 'Área de Broca: Producción del Lenguaje, Expresión Oral y Pensamiento Articulado en el Aula',
+            subtitle: 'Cómo la formulación verbal activa consolida el razonamiento abstracto y la metacognición.',
+            tag: 'NEUROEDUCACIÓN // LENGUAJE EXPRESIVO & DIALÓGICA',
+            icon: 'ph-chats-circle',
+            color: '#60A5FA',
+            badge: 'Corteza Frontal Inferior (Áreas 44-45)',
+            basicProcesses: 'Planificación motora del habla, secuenciación fonológica y coordinación oro-facial para la articulación.',
+            advancedProcesses: 'Estructuración sintáctica compleja, habla interna (lenguaje egocéntrico regulador de Vygotsky) y verbalización del razonamiento.',
+            classroomApplication: 'Implementar protocolos de aprendizaje entre pares (Think-Pair-Share), exposiciones breves, preguntas abiertas donde el alumno explique el concepto con sus propias palabras y debates argumentados.',
+            readingTime: '5 min de lectura académica',
+            bodyHtml: `
+                <div class="article-section">
+                    <h3>1. Del Pensamiento a la Palabra Articulada</h3>
+                    <p>El <strong>Área de Broca</strong>, situada en la tercera circunvolución frontal inferior, trabaja en red directa con el Área de Wernicke mediante el <em>fascículo arqueado</em>. Cuando un estudiante intenta explicar un concepto nuevo a un compañero, obliga a su cerebro a traducir representaciones difusas en proposiciones sintácticas precisas.</p>
+                </div>
+                <div class="article-section">
+                    <h3>2. Conexión Educativa: El Efecto Protégé</h3>
+                    <ul>
+                        <li><strong>Enseñar para Aprender:</strong> Pedir a los estudiantes que expliquen un procedimiento en voz alta activa simultáneamente el Área de Broca y la corteza prefrontal, multiplicando la retención frente a la escucha pasiva.</li>
+                        <li><strong>Andamiaje Verbal:</strong> Proveer conectores argumentativos y preguntas socráticas fortalece la estructuración del pensamiento lógico.</li>
+                    </ul>
+                </div>
+            `
+        },
+        hipocampo: {
+            id: 'hipocampo',
+            lobe: 'Hipocampo y Amígdala (Sistema Límbico)',
+            location: 'Profundidad medial de ambos lóbulos temporales (estructura interna en forma de caballito de mar).',
+            cognitiveProcessShort: 'Consolidación de Memoria a Largo Plazo y Regulación Emocional',
+            educationConnectionShort: 'Clima emocional seguro, curiosidad, práctica de recuperación activa y repetición espaciada.',
+            title: 'Hipocampo y Amígdala: El Eje Emoción-Memoria en el Aprendizaje Profundo',
+            subtitle: 'Cómo la seguridad psicológica y la curiosidad activan la Potenciación a Largo Plazo (LTP) para fijar conocimientos.',
+            tag: 'NEUROEDUCACIÓN // MEMORIA HIPOCAMPAL & EMOCIÓN',
+            icon: 'ph-heart',
+            color: '#F472B6',
+            badge: 'Sistema Límbico Temporal Medial',
+            basicProcesses: 'Detección afectiva de novedad o amenaza (amígdala), respuesta autonómica ante estrés o recompensa.',
+            advancedProcesses: 'Codificación y consolidación de memoria episódica y semántica (hipocampo), mapas cognitivos espaciales y transferencia a la neocorteza durante el sueño.',
+            classroomApplication: 'Garantizar un clima libre de humillación (evitar secuestro amigdalino), abrir clases con ganchos de curiosidad, aplicar quizzes formativos sin nota (retrieval practice) y espaciar repasos.',
+            readingTime: '6 min de lectura académica',
+            bodyHtml: `
+                <div class="article-section">
+                    <h3>1. Ubicación Profunda y Puerta de Entrada a la Memoria</h3>
+                    <p>Ubicado en el interior del lóbulo temporal medial, el <strong>hipocampo</strong> actúa como el índice temporal de nuestros recuerdos declarativos. Justo delante de su extremo anterior se sitúa la <strong>amígdala</strong>, que etiqueta cada experiencia según su carga emocional.</p>
+                </div>
+                <div class="article-section">
+                    <h3>2. Por qué el Estrés Bloquea el Aprendizaje</h3>
+                    <p>El exceso de cortisol liberado ante la ansiedad evaluativa o el miedo al ridículo inhibe la plasticidad sináptica en el hipocampo. En cambio, la curiosidad y el feedback respetuoso liberan dopamina y consolidan las huellas de memoria.</p>
+                </div>
+            `
+        },
+        calloso: {
+            id: 'calloso',
+            lobe: 'Cuerpo Calloso y Conectoma Interhemisférico',
+            location: 'En la línea media profunda del cerebro, conectando la cara interna de ambos hemisferios.',
+            cognitiveProcessShort: 'Integración Interhemisférica y Pensamiento Complejo',
+            educationConnectionShort: 'Proyectos interdisciplinarios (arte + ciencia) y superación de neuromitos hemisféricos.',
+            title: 'Cuerpo Calloso: La Autopista Sináptica que Integra Ambos Hemisferios',
+            subtitle: 'Más de 200 millones de axones mielinizados coordinando análisis lógico, contexto, lenguaje y creatividad.',
+            tag: 'NEUROEDUCACIÓN // CONECTOMA & INTERDISCIPLINARIEDAD',
+            icon: 'ph-git-branch',
+            color: '#A78BFA',
+            badge: 'Comisura Interhemisférica Mayor',
+            basicProcesses: 'Transmisión veloz de potenciales de acción entre áreas homólogas del hemisferio izquierdo y derecho.',
+            advancedProcesses: 'Integración bilateral de la atención, resolución creativa de problemas, coordinación bimanual y síntesis semántico-contextual.',
+            classroomApplication: 'Diseñar actividades que combinen lenguaje verbal con representación visual/espacial (proyectos STEAM, mapas conceptuales ilustrados) y erradicar el mito de "hemisferio izquierdo vs derecho".',
+            readingTime: '5 min de lectura académica',
+            bodyHtml: `
+                <div class="article-section">
+                    <h3>1. El Puente de Sustancia Blanca</h3>
+                    <p>El <strong>cuerpo calloso</strong> es el mayor haz de fibras nerviosas del cerebro humano. Garantiza que las capacidades analíticas y lingüísticas del hemisferio izquierdo dialoguen en milisegundos con el procesamiento holístico, prosódico y espacial del hemisferio derecho.</p>
+                </div>
+                <div class="article-section">
+                    <h3>2. Implicaciones para la Didáctica</h3>
+                    <p>Ningún estudiante es "puramente izquierdo" o "puramente derecho". Las experiencias educativas más potentes integran múltiples códigos simultáneamente a través de esta comisura.</p>
+                </div>
+            `
+        },
         all: {
             id: 'all',
             lobe: 'Conectoma Global y Neuroplasticidad',
+            location: 'Red sináptica distribuida en todo el encéfalo (corteza cerebral, estructuras límbicas, cerebelo y tronco).',
+            cognitiveProcessShort: 'Neuroplasticidad Hebbiana y Aprendizaje Integral en Red',
+            educationConnectionShort: 'Mentalidad de crecimiento (Dweck), diseño instruccional holístico y erradicación de neuromitos.',
             title: 'El Conectoma Humano y la Neuroplasticidad: Ecosistema Sináptico Integrado en la Educación',
             subtitle: 'Sinapsis hebbianas, redes cerebrales a gran escala (DMN vs TPN), y los 7 principios universales de la neuroeducación transformadora.',
             tag: 'NEUROEDUCACIÓN // CONECTOMA & NEUROPLASTICIDAD',
@@ -1814,10 +1984,10 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                         <div class="brain-console-header">
                             <div>
                                 <span style="font-size: 10.5px; font-weight: 800; color: var(--color-cyan); text-transform: uppercase; letter-spacing: 1.5px; font-family: var(--font-tech); display: block;">
-                                    <i class="ph-bold ph-cube"></i> ENTORNO VIRTUAL DE APRENDIZAJE NEUROLÓGICO
+                                    <i class="ph-bold ph-cube"></i> MODELO ANATÓMICO 3D // NEUROEDUCACIÓN
                                 </span>
                                 <h3 style="font-size: 18px; color: #fff; font-family: var(--font-tech); margin-top: 2px;">
-                                    Laboratorio Bioconectoma 3D: Estructuras & Procesos Cognitivos
+                                    Atlas Cerebral 3D: Ubicación, Procesos Cognitivos y Conexión Educativa
                                 </h3>
                             </div>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1827,47 +1997,56 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                                 <button class="icon-btn" onclick="app.zoomBrain(0.8)" title="Alejar Zoom">
                                     <i class="ph-bold ph-magnifying-glass-minus"></i>
                                 </button>
-                                <button class="icon-btn" onclick="app.toggleBrainAutoRotate()" id="btn-brain-spin" title="Pausar / Reanudar Rotación" style="color: var(--color-cyan); border-color: var(--color-cyan);">
+                                <button class="icon-btn" onclick="app.toggleBrainAutoRotate()" id="btn-brain-spin" title="Activar / Pausar Rotación Automática">
                                     <i class="ph-bold ph-arrow-clockwise"></i>
                                 </button>
                                 <button class="icon-btn" onclick="app.resetBrainView()" title="Restablecer Vista Original">
                                     <i class="ph-bold ph-arrows-in-cardinal"></i>
                                 </button>
-                                <button class="icon-btn" onclick="app.triggerBrainPulse()" title="Disparar Impulso Sináptico">
-                                    <i class="ph-bold ph-lightning"></i>
-                                </button>
                             </div>
                         </div>
 
-                        <!-- Visor 3D Canvas con 560px de altura y fondo negro espacial -->
-                        <div class="brain-canvas-container" id="brain-canvas-wrapper" title="Haz clic sobre cualquier región o arrastra con el cursor para explorar el cerebro en 3D">
-                            <canvas id="brain-3d-canvas"></canvas>
-                            <span class="brain-3d-hint"><i class="ph-bold ph-hand-pointing"></i> Posa el cursor o haz clic en cualquier lóbulo para revelar sus procesos cognitivos • Arrastra 360° • Doble clic para abrir artículo</span>
+                        <!-- Explorador 2 Columnas: Visor 3D Realista + Lista Interactiva de Estructuras -->
+                        <div class="brain-explorer-grid">
+                            <div class="brain-canvas-container" id="brain-canvas-wrapper" title="Arrastra con el cursor para rotar el cerebro 3D manualmente o selecciona una estructura en la lista">
+                                <canvas id="brain-3d-canvas"></canvas>
+                                <!-- Callout Interactivo Flotante sobre la Zona Seleccionada -->
+                                <div id="brain-pin-callout" class="brain-floating-callout" style="display: none;"></div>
+                                <span class="brain-3d-hint"><i class="ph-bold ph-hand-pointing"></i> Arrastra 360° manualmente • Haz clic en la lista o sobre la corteza para ubicar la región</span>
+                            </div>
+
+                            <div class="brain-region-list" id="brain-region-list">
+                                <div class="brain-region-list-header">
+                                    <span><i class="ph-bold ph-list-bullets"></i> Regiones y Estructuras</span>
+                                    <span style="color: var(--color-cyan);">8 áreas</span>
+                                </div>
+                                ${[
+                                    { key: 'all', color: '#22D3EE', title: 'Vista Anatómica Completa', cog: 'Conectoma y Neuroplasticidad', edu: 'Visión global e integración en red' },
+                                    { key: 'frontal', color: '#22D3EE', title: 'Corteza Prefrontal (Lóbulo Frontal)', cog: 'Funciones ejecutivas y memoria de trabajo', edu: 'Autorregulación, planificación y DUA' },
+                                    { key: 'broca', color: '#60A5FA', title: 'Área de Broca (Frontal Inferior)', cog: 'Producción del lenguaje y sintaxis', edu: 'Oratoria, debate socrático y enseñanza entre pares' },
+                                    { key: 'parietal', color: '#38BDF8', title: 'Lóbulo Parietal (Surco Intraparietal)', cog: 'Cálculo numérico e integración sensorial', edu: 'Pensamiento matemático (CPA) y manipulables' },
+                                    { key: 'temporal', color: '#C084FC', title: 'Lóbulo Temporal (Área de Wernicke)', cog: 'Comprensión semántica y audición', edu: 'Aprendizaje significativo y storytelling' },
+                                    { key: 'hipocampo', color: '#F472B6', title: 'Hipocampo y Amígdala (Límbico)', cog: 'Memoria a largo plazo y emoción', edu: 'Clima seguro, curiosidad y repaso espaciado' },
+                                    { key: 'occipital', color: '#F59E0B', title: 'Lóbulo Occipital (Corteza Visual)', cog: 'Percepción visual y lectura', edu: 'Alfabetización y Codificación Dual' },
+                                    { key: 'cerebelo', color: '#34D399', title: 'Cerebelo', cog: 'Memoria procedimental y automatización', edu: 'Gamificación, feedback inmediato y movimiento' },
+                                    { key: 'calloso', color: '#A78BFA', title: 'Cuerpo Calloso (Comisura Central)', cog: 'Integración interhemisférica', edu: 'Proyectos interdisciplinarios STEAM' }
+                                ].map(item => `
+                                    <button class="brain-region-item ${item.key === 'all' ? 'active' : ''}" data-lobe="${item.key}" onclick="app.focusBrainLobe('${item.key}')">
+                                        <div class="brain-region-title-row">
+                                            <span style="display:flex; align-items:center; gap:8px;">
+                                                <span class="brain-region-dot" style="background: ${item.color}; box-shadow: 0 0 8px ${item.color}88;"></span>
+                                                <span>${item.title}</span>
+                                            </span>
+                                            <i class="ph-bold ph-crosshair" style="font-size: 13px; color: var(--text-muted);"></i>
+                                        </div>
+                                        <div class="brain-region-sub"><strong>Proceso cognitivo:</strong> ${item.cog}</div>
+                                        <div class="brain-region-edu-tag"><i class="ph-bold ph-graduation-cap"></i> Educación: ${item.edu}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
                         </div>
 
-                        <!-- Selector de Lóbulos Cerebrales -->
-                        <div class="brain-lobes-selector">
-                            <button class="brain-lobe-btn active" data-lobe="all" onclick="app.focusBrainLobe('all')">
-                                <i class="ph-bold ph-brain"></i> Todo el Cerebro
-                            </button>
-                            <button class="brain-lobe-btn" data-lobe="frontal" onclick="app.focusBrainLobe('frontal')">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #22D3EE;"></span> Frontal (Funciones Ejecutivas)
-                            </button>
-                            <button class="brain-lobe-btn" data-lobe="parietal" onclick="app.focusBrainLobe('parietal')">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #38BDF8;"></span> Parietal (Cálculo & Visoespacial)
-                            </button>
-                            <button class="brain-lobe-btn" data-lobe="temporal" onclick="app.focusBrainLobe('temporal')">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #C084FC;"></span> Temporal (Memoria & Lenguaje)
-                            </button>
-                            <button class="brain-lobe-btn" data-lobe="occipital" onclick="app.focusBrainLobe('occipital')">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #F59E0B;"></span> Occipital (Visión & Lectura)
-                            </button>
-                            <button class="brain-lobe-btn" data-lobe="cerebelo" onclick="app.focusBrainLobe('cerebelo')">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #34D399;"></span> Cerebelo (Lúdica & Automatización)
-                            </button>
-                        </div>
-
-                        <!-- Panel de Procesos Cognitivos y Neuroeducación del Lóbulo Seleccionado -->
+                        <!-- Panel de Ubicación, Procesos Cognitivos y Conexión Educativa de la Región Seleccionada -->
                         <div class="brain-telemetry-readout" id="brain-cognitive-panel" style="padding: 22px; flex-direction: column; align-items: stretch; gap: 16px;">
                             <!-- Dinámicamente poblado con app.focusBrainLobe() -->
                         </div>
@@ -1932,7 +2111,7 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                 <!-- PANE 3: CURSOS Y MICROCURSOS -->
                 <div id="tab-pane-cursos" class="aprende-tab-content" style="display: ${curTab === 'cursos' ? 'block' : 'none'};">
                     <div class="view-header"><h2 class="view-title" style="font-size: 22px;">Cursos y Micro-cursos</h2></div>
-                    <div class="grid-container" style="margin-bottom: 40px;">
+                    <div class="grid-container" style="margin-bottom: 24px;">
                         ${Object.values(coursesData).map(c => `
                             <div class="card avatar-card" onclick="app.startCourse('${c.id}')" style="padding: 0;">
                                 <div style="height: 160px; background: url('${c.image}') center/cover; position: relative;"></div>
@@ -1946,6 +2125,7 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                             </div>
                         `).join('')}
                     </div>
+                    ${window.H5PHost ? window.H5PHost.renderSectionBlock('aprende', 'Actividades Interactivas H5P (Cursos y Neuroeducación)') : ''}
                 </div>
 
                 <!-- PANE 4: BIBLIOTECA PSICOEDUCA -->
@@ -1977,7 +2157,7 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                 <p class="view-subtitle">Espacio inmersivo de aprendizaje experiencial, simuladores, casos de estudio y role play.</p>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 40px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px;">
                 ${Object.values(laboratorioData).map(lab => `
                     <div class="route-card" style="display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
@@ -1989,10 +2169,65 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                             <p style="font-size: 13px; color: var(--primary); font-weight: 700; margin-bottom: 8px;">Competencia: ${lab.competencia}</p>
                             <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;"><strong>Objetivo:</strong> ${lab.objetivo}</p>
                         </div>
-                        <button class="hero-btn" style="width: 100%; justify-content: center;" onclick="app.openExternalModule('${lab.url}')"><i class="ph-bold ph-play"></i> Iniciar Simulador en Laboratorio</button>
+                        <button class="hero-btn" style="width: 100%; justify-content: center;" onclick="app.openExternalModule('${lab.url}', 'practica')"><i class="ph-bold ph-play"></i> Iniciar Simulador en Laboratorio</button>
                     </div>
                 `).join('')}
             </div>
+
+            ${window.H5PHost ? window.H5PHost.renderSectionBlock('practica', 'Experiencias H5P de Laboratorio Pedagógico') : ''}
+        </div>
+    `;
+
+    // 4B. VISTA LABORATORIO COMERCIAL
+    const renderComercial = () => `
+        <div class="view-animate">
+            <div class="view-header">
+                <div style="display: inline-flex; align-items: center; gap: 8px; color: var(--color-cyan); font-family: var(--font-tech); font-size: 11.5px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px;">
+                    <i class="ph-bold ph-briefcase"></i> ENTRENAMIENTO COMERCIAL & NEUROVENTAS
+                </div>
+                <h1 class="view-title">Laboratorio comercial</h1>
+                <p class="view-subtitle">Entrena tus habilidades en venta consultiva, negociación, manejo de objeciones, pitch comercial y cierre de acuerdos con simuladores y módulos H5P.</p>
+            </div>
+
+            <div class="hud-metrics-grid" style="margin-bottom: 28px;">
+                <div class="hud-metric-card">
+                    <span class="hud-label">SIMULADORES COMERCIALES</span>
+                    <strong class="hud-value" style="color: var(--color-cyan);">${Object.keys(comercialData).length}</strong>
+                    <span class="hud-sub">Escenarios interactivos 360°</span>
+                </div>
+                <div class="hud-metric-card">
+                    <span class="hud-label">CONTENIDOS H5P COMERCIALES</span>
+                    <strong class="hud-value" style="color: var(--success);">${window.H5PHost ? window.H5PHost.getBySection('comercial').length : 0}</strong>
+                    <span class="hud-sub">Retos interactivos xAPI</span>
+                </div>
+                <div class="hud-metric-card">
+                    <span class="hud-label">TU EXPERIENCIA ACUMULADA</span>
+                    <strong class="hud-value" style="color: var(--warning);">${gameState.xp} XP</strong>
+                    <span class="hud-sub">${gameState.level}</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px;">
+                ${Object.values(comercialData).map(item => `
+                    <div class="route-card" style="display: flex; flex-direction: column; justify-content: space-between; border-color: rgba(34, 211, 238, 0.25);">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span class="route-badge">${item.category}</span>
+                                <span style="font-size: 11px; color: var(--color-cyan); font-weight: 700;"><i class="ph-bold ph-trend-up"></i> Simulador Comercial</span>
+                            </div>
+                            <h3 style="font-size: 20px; color: #fff; margin-bottom: 8px;"><i class="ph ${item.icon}"></i> ${item.title}</h3>
+                            <p style="font-size: 13px; color: var(--color-cyan); font-weight: 700; margin-bottom: 8px;">Competencia: ${item.competencia}</p>
+                            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;"><strong>Objetivo:</strong> ${item.objetivo}</p>
+                            <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 16px;"><em>Escenario:</em> ${item.situacion}</p>
+                        </div>
+                        <button class="hero-btn" style="width: 100%; justify-content: center;" onclick="app.openExternalModule('${item.url}', 'comercial')">
+                            <i class="ph-bold ph-play"></i> Iniciar Entrenamiento Comercial
+                        </button>
+                    </div>
+                `).join('')}
+            </div>
+
+            ${window.H5PHost ? window.H5PHost.renderSectionBlock('comercial', 'Contenidos Interactivos H5P de Ventas y Negociación') : ''}
         </div>
     `;
 
@@ -2563,6 +2798,7 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         explora: renderExplora,
         aprende: renderAprende,
         practica: renderPractica,
+        comercial: renderComercial,
         evaluate: renderEvaluate,
         community: renderCommunity,
         profile: renderProfile,
@@ -2847,11 +3083,11 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
     // =========================================================================
     let brainAnimId = null;
     let brainState = {
-        rotX: 0.2,
-        rotY: -0.4,
-        targetRotX: 0.2,
-        targetRotY: -0.4,
-        autoRotate: true,
+        rotX: 0.16,
+        rotY: -0.42,
+        targetRotX: 0.16,
+        targetRotY: -0.42,
+        autoRotate: false,
         activeLobe: 'all',
         isDragging: false,
         lastX: 0,
@@ -2876,8 +3112,8 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         const container = canvas.parentElement;
         const getDims = () => {
             const w = container ? container.clientWidth : 800;
-            const h = container ? container.clientHeight : 560;
-            return { w: Math.max(300, w), h: Math.max(400, h) };
+            const h = container ? container.clientHeight : 540;
+            return { w: Math.max(300, w), h: Math.max(380, h) };
         };
 
         const { w, h } = getDims();
@@ -2886,81 +3122,211 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         if (typeof THREE === 'undefined') {
             const ctx = canvas.getContext('2d');
             if (ctx) {
-                ctx.fillStyle = '#000000';
+                ctx.fillStyle = '#090c12';
                 ctx.fillRect(0, 0, w, h);
-                ctx.fillStyle = '#22D3EE';
+                ctx.fillStyle = '#e2e8f0';
                 ctx.font = '700 16px "Space Grotesk", sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Cargando motor WebGL 3D...', w / 2, h / 2);
+                ctx.fillText('Cargando modelo anatómico 3D...', w / 2, h / 2);
             }
             return;
         }
 
-        // 1. CONFIGURACIÓN DEL RENDERER WEBGL (Fondo Negro Puro e Iluminación PBR)
+        // 1. CONFIGURACIÓN DEL RENDERER WEBGL (Estudio Anatómico Realista)
         const renderer = new THREE.WebGLRenderer({
             canvas: canvas,
             antialias: true,
-            alpha: false,
+            alpha: true,
             powerPreference: 'high-performance'
         });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(w, h, false);
-        renderer.setClearColor(0x000000, 1.0); // Fondo negro espacial puro y absoluto
+        renderer.setClearColor(0x000000, 0);
+        if (THREE.ACESFilmicToneMapping) {
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.05;
+        }
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x000000);
 
-        // Cámara de perspectiva amplia para visualización clara y grande
-        const camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
-        camera.position.set(0, 0.9, 10.8);
+        // Cámara de perspectiva anatómica clara
+        const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+        camera.position.set(0, 0.7, 10.6);
 
-        // 2. SISTEMA DE ILUMINACIÓN MULTI-FUENTE PARA MÁXIMA DEFINICIÓN 3D
-        const ambientLight = new THREE.AmbientLight(0x0a1628, 2.0);
+        // 2. ILUMINACIÓN ANATÓMICA DE ESTUDIO (Natural y volumétrica)
+        const hemiLight = new THREE.HemisphereLight(0xfff1ee, 0x1e2530, 1.05);
+        scene.add(hemiLight);
+
+        const ambientLight = new THREE.AmbientLight(0x3a2422, 0.9);
         scene.add(ambientLight);
 
-        // Luz principal direccional frontal con brillo especular
-        const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        // Luz principal cálida de estudio médico
+        const keyLight = new THREE.DirectionalLight(0xfff6f0, 2.0);
         keyLight.position.set(6, 9, 8);
         scene.add(keyLight);
 
-        // Luz de relleno cian desde el lado opuesto
-        const fillLight = new THREE.DirectionalLight(0x22d3ee, 1.6);
-        fillLight.position.set(-8, 3, 5);
+        // Luz de relleno lateral suave
+        const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.95);
+        fillLight.position.set(-8, 2, 5);
         scene.add(fillLight);
 
-        // Luz de silueta / borde posterior (Rim Light) para resaltar contornos volumétricos
-        const rimLight = new THREE.DirectionalLight(0x38bdf8, 3.2);
+        // Luz de contorno posterior para separar los surcos y el cerebelo del fondo
+        const rimLight = new THREE.DirectionalLight(0xf1f5f9, 1.35);
         rimLight.position.set(0, 5, -9);
         scene.add(rimLight);
 
-        // Luz inferior sutil
-        const underLight = new THREE.DirectionalLight(0x1e293b, 1.2);
-        underLight.position.set(0, -7, 2);
+        // Luz inferior suave
+        const underLight = new THREE.DirectionalLight(0x475569, 0.65);
+        underLight.position.set(0, -7, 3);
         scene.add(underLight);
 
-        // 3. GRUPO RAÍZ DEL CEREBRO 3D (Escalado amplio y centrado)
+        // 3. GRUPO RAÍZ DEL CEREBRO 3D
         const brainRoot = new THREE.Group();
-        brainRoot.scale.set(1.18, 1.18, 1.18);
+        brainRoot.scale.set(1.16, 1.16, 1.16);
         scene.add(brainRoot);
 
-        // Paleta oficial de colores de los lóbulos
+        // 4. GENERADOR DE TEXTURAS CORTICALES REALISTAS (DIFUSA + BUMP MAP DE SURCOS ORGÁNICOS)
+        const createBrainGyriTextures = () => {
+            const diffCanvas = document.createElement('canvas');
+            diffCanvas.width = 1024;
+            diffCanvas.height = 512;
+            const dCtx = diffCanvas.getContext('2d');
+
+            const bumpCanvas = document.createElement('canvas');
+            bumpCanvas.width = 1024;
+            bumpCanvas.height = 512;
+            const bCtx = bumpCanvas.getContext('2d');
+
+            // Base de tejido cortical humano (corteza gris-rosácea con sutil variación orgánica)
+            const grad = dCtx.createLinearGradient(0, 0, 1024, 512);
+            grad.addColorStop(0, '#dcb3a7');
+            grad.addColorStop(0.5, '#d1a094');
+            grad.addColorStop(1, '#c59286');
+            dCtx.fillStyle = grad;
+            dCtx.fillRect(0, 0, 1024, 512);
+
+            bCtx.fillStyle = '#c8c8c8';
+            bCtx.fillRect(0, 0, 1024, 512);
+
+            // Semilla determinista para que los pliegues corticales sean orgánicos y consistentes
+            let seed = 4219;
+            const rand = () => {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            };
+
+            // Dibujar circunvoluciones sinuosas (gyri) y surcos profundos (sulci) estilo orgánico
+            for (let i = 0; i < 190; i++) {
+                const startX = rand() * 1024;
+                const startY = rand() * 512;
+                const steps = 10 + Math.floor(rand() * 14);
+                let angle = rand() * Math.PI * 2;
+                const pts = [{ x: startX, y: startY }];
+                let cx = startX, cy = startY;
+
+                for (let s = 0; s < steps; s++) {
+                    angle += (rand() - 0.5) * 1.45;
+                    cx += Math.cos(angle) * (14 + rand() * 12);
+                    cy += Math.sin(angle) * (12 + rand() * 10);
+                    pts.push({ x: cx, y: cy });
+                }
+
+                // Cresta elevada de la circunvolución (Gyrus)
+                dCtx.beginPath();
+                bCtx.beginPath();
+                dCtx.moveTo(pts[0].x, pts[0].y);
+                bCtx.moveTo(pts[0].x, pts[0].y);
+                for (let p = 1; p < pts.length; p++) {
+                    dCtx.lineTo(pts[p].x, pts[p].y);
+                    bCtx.lineTo(pts[p].x, pts[p].y);
+                }
+                dCtx.lineCap = 'round';
+                dCtx.lineJoin = 'round';
+                dCtx.lineWidth = 14 + rand() * 8;
+                dCtx.strokeStyle = 'rgba(236, 200, 190, 0.45)';
+                dCtx.stroke();
+
+                bCtx.lineCap = 'round';
+                bCtx.lineJoin = 'round';
+                bCtx.lineWidth = 14 + rand() * 8;
+                bCtx.strokeStyle = 'rgba(248, 248, 248, 0.55)';
+                bCtx.stroke();
+
+                // Surco profundo sombreado (Sulcus)
+                dCtx.lineWidth = 3.5 + rand() * 3.5;
+                dCtx.strokeStyle = 'rgba(72, 26, 28, 0.72)';
+                dCtx.stroke();
+
+                bCtx.lineWidth = 4.0 + rand() * 3.5;
+                bCtx.strokeStyle = 'rgba(18, 18, 18, 0.88)';
+                bCtx.stroke();
+            }
+
+            // Red capilar microvascular pial (vasos sanguíneos finos en la piamadre)
+            dCtx.lineWidth = 1.1;
+            dCtx.strokeStyle = 'rgba(138, 24, 34, 0.34)';
+            for (let v = 0; v < 95; v++) {
+                let vx = rand() * 1024;
+                let vy = rand() * 512;
+                let ang = rand() * Math.PI * 2;
+                dCtx.beginPath();
+                dCtx.moveTo(vx, vy);
+                for (let step = 0; step < 7; step++) {
+                    ang += (rand() - 0.5) * 1.1;
+                    vx += Math.cos(ang) * (10 + rand() * 12);
+                    vy += Math.sin(ang) * (10 + rand() * 12);
+                    dCtx.lineTo(vx, vy);
+                }
+                dCtx.stroke();
+            }
+
+            const diffuseTex = new THREE.CanvasTexture(diffCanvas);
+            diffuseTex.wrapS = THREE.RepeatWrapping;
+            diffuseTex.wrapT = THREE.ClampToEdgeWrapping;
+            diffuseTex.generateMipmaps = true;
+
+            const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+            bumpTex.wrapS = THREE.RepeatWrapping;
+            bumpTex.wrapT = THREE.ClampToEdgeWrapping;
+            bumpTex.generateMipmaps = true;
+
+            return { diffuseTex, bumpTex };
+        };
+
+        const { diffuseTex: biologicalCortexTex, bumpTex: biologicalBumpTex } = createBrainGyriTextures();
+
+        // Paleta anatómica natural de tejido cerebral
         const lobeColors = {
-            frontal: new THREE.Color(0x22D3EE),   // Cyan
-            parietal: new THREE.Color(0x38BDF8),  // Sky Blue
-            temporal: new THREE.Color(0xC084FC),  // Purple
-            occipital: new THREE.Color(0xF59E0B), // Amber
-            cerebelo: new THREE.Color(0x34D399),  // Emerald
-            tronco: new THREE.Color(0x94A3B8),    // Slate Pearl
-            dimmed: new THREE.Color(0x131D33)     // Dark Slate para lóbulos inactivos
+            frontal: new THREE.Color(0xdba79c),
+            broca: new THREE.Color(0xd69f94),
+            parietal: new THREE.Color(0xd3a39a),
+            temporal: new THREE.Color(0xd69da2),
+            occipital: new THREE.Color(0xcf9b90),
+            cerebelo: new THREE.Color(0xb6776c),
+            tronco: new THREE.Color(0xe3d4c2)
+        };
+
+        // Colores de resaltado anatómico para ubicar cada región con claridad sin perder realismo
+        const lobeHighlightColors = {
+            frontal: new THREE.Color(0x22D3EE),
+            broca: new THREE.Color(0x60A5FA),
+            parietal: new THREE.Color(0x38BDF8),
+            temporal: new THREE.Color(0xC084FC),
+            hipocampo: new THREE.Color(0xF472B6),
+            occipital: new THREE.Color(0xF59E0B),
+            cerebelo: new THREE.Color(0x34D399),
+            calloso: new THREE.Color(0xA78BFA),
+            tronco: new THREE.Color(0x94A3B8)
         };
 
         const cortexMeshes = [];
+        const hemisphereMeshes = [];
         const hemisphereGeometries = [];
 
-        // Generador de geometría anatómica de hemisferio cerebral con circunvoluciones y surcos reales
+        // Generador de geometría anatómica de hemisferio cerebral con cisura de Silvio y surco central
         const createHemisphere = (isRight) => {
             const side = isRight ? 1 : -1;
-            const geo = new THREE.SphereGeometry(2.7, 72, 54);
+            const geo = new THREE.SphereGeometry(2.65, 84, 64);
             const pos = geo.attributes.position;
             const v = new THREE.Vector3();
             const colors = [];
@@ -2969,52 +3335,61 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
             for (let i = 0; i < pos.count; i++) {
                 v.fromBufferAttribute(pos, i);
 
-                // Proporciones anatómicas humanas reales
-                // Aplanamiento y separación en la cara medial interna (cisura longitudinal)
-                if (isRight) v.x = Math.max(0.12, v.x * 0.95) + 0.16;
-                else v.x = Math.min(-0.12, v.x * 0.95) - 0.16;
+                // Cara medial plana y cisura interhemisférica realista
+                if (isRight) v.x = Math.max(0.06, v.x * 0.92) + 0.11;
+                else v.x = Math.min(-0.06, v.x * 0.92) - 0.11;
 
-                // Elongación anteroposterior (eje frontal-occipital)
-                v.z *= 1.34;
-                // Bóveda dorsal redondeada y base más cóncava
-                v.y = v.y > 0 ? v.y * 1.16 : v.y * 0.92;
+                // Proporción anteroposterior (eje frontal-occipital)
+                v.z *= 1.32;
+                v.y = v.y > 0 ? v.y * 1.12 : v.y * 0.85;
 
-                // Curvatura del lóbulo temporal (abultamiento lateral e inferior hacia adelante)
-                if (v.z > -0.6 && v.z < 1.3 && v.y < 0.25) {
-                    v.x += side * 0.52 * Math.cos(v.y * 1.3);
-                    v.y -= 0.35;
+                // Estrechamiento anatómico del polo frontal y polo occipital
+                if (v.z > 0.8) {
+                    const frontTaper = Math.min(1, (v.z - 0.8) / 2.7);
+                    v.x *= (1 - frontTaper * 0.18);
+                }
+                if (v.z < -1.2) {
+                    const backTaper = Math.min(1, (-1.2 - v.z) / 2.3);
+                    v.x *= (1 - backTaper * 0.22);
+                    v.y -= backTaper * 0.18;
                 }
 
-                // Curvatura del polo frontal anterior
-                if (v.z > 1.2) v.y += 0.05;
-                // Curvatura del polo occipital posterior descendente
-                if (v.z < -1.4) v.y -= 0.12;
+                // Lóbulo temporal sobresaliente y separado por la cisura de Silvio
+                if (v.z > -0.7 && v.z < 1.35 && v.y < 0.22 && Math.abs(v.x) > 0.7) {
+                    v.x += side * 0.44 * Math.cos(Math.min(1.3, v.y) * 1.2);
+                    v.y -= 0.34;
+                }
 
-                // Modelado de surcos profundos (Sulci) y circunvoluciones (Gyri) anatómicas
-                const len = v.length();
+                // Hendidura sutil de la cisura lateral (Silvio)
+                const sylvianDist = Math.abs(v.y - (-0.05 + v.z * 0.22));
+                if (Math.abs(v.x) > 1.35 && v.z > -0.4 && v.z < 1.6 && sylvianDist < 0.25) {
+                    v.x -= side * (0.16 * (1 - sylvianDist / 0.25));
+                }
+
+                // Modelado orgánico multi-frecuencia de circunvoluciones y surcos 3D
                 const norm = v.clone().normalize();
-                const theta = Math.atan2(v.z, v.x);
-                const phi = Math.acos(Math.max(-1, Math.min(1, v.y / len)));
-
-                // Surcos mayores primarios (Surco central de Rolando y cisura de Silvio)
-                const s1 = Math.sin(theta * 5.2 + Math.sin(phi * 4.2) * 1.5);
-                const s2 = Math.cos(phi * 6.5 + Math.cos(theta * 4.0) * 1.3);
-                // Convoluciones finas secundarias
-                const g1 = Math.sin(v.x * 4.0) * Math.cos(v.y * 4.0) * Math.sin(v.z * 4.0);
-                const g2 = Math.cos(v.x * 7.2 + v.z * 6.2) * 0.32;
-                const g3 = Math.sin(v.y * 8.2 + v.x * 5.2) * 0.22;
-
-                const foldDisplacement = (s1 * 0.22 + s2 * 0.18 + g1 * 0.26 + g2 * 0.12 + g3 * 0.09);
-                v.addScaledVector(norm, foldDisplacement);
+                const fold1 = Math.sin(v.x * 3.1 + Math.cos(v.z * 2.4) * 1.6) * 0.11;
+                const fold2 = Math.cos(v.y * 3.6 + Math.sin(v.x * 2.9) * 1.4) * 0.10;
+                const fold3 = Math.sin(v.z * 4.2 + Math.cos(v.y * 3.4) * 1.3) * 0.09;
+                const microFold = Math.sin(v.x * 6.8 + v.y * 6.2 + v.z * 5.9) * 0.045;
+                v.addScaledVector(norm, fold1 + fold2 + fold3 + microFold);
                 pos.setXYZ(i, v.x, v.y, v.z);
 
-                // Clasificación de lóbulo según coordenadas anatómicas
+                // Clasificación anatómica por región (incluyendo Área de Broca en frontal inferior izquierdo)
                 let lobe = 'frontal';
-                if (v.z > 0.75 && v.y > -0.75) lobe = 'frontal';
-                else if (v.z <= 0.75 && v.z > -1.15 && v.y > 0.3) lobe = 'parietal';
-                else if (v.z <= -1.15 && v.y > -1.35) lobe = 'occipital';
-                else if (Math.abs(v.x) > 1.35 && v.y <= 0.3 && v.z > -1.4) lobe = 'temporal';
-                else lobe = v.z > 0 ? 'frontal' : 'parietal';
+                if (!isRight && v.z > 0.55 && v.z < 1.85 && v.y > -0.72 && v.y < 0.35 && Math.abs(v.x) > 1.25) {
+                    lobe = 'broca';
+                } else if (v.z > 0.65 && v.y > -0.85) {
+                    lobe = 'frontal';
+                } else if (v.z <= 0.65 && v.z > -1.15 && v.y > 0.28) {
+                    lobe = 'parietal';
+                } else if (v.z <= -1.15 && v.y > -1.35) {
+                    lobe = 'occipital';
+                } else if (Math.abs(v.x) > 1.25 && v.y <= 0.28 && v.z > -1.4) {
+                    lobe = 'temporal';
+                } else {
+                    lobe = v.z > 0 ? 'frontal' : 'parietal';
+                }
 
                 lobeTags.push(lobe);
                 const c = lobeColors[lobe];
@@ -3026,180 +3401,329 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
             geo.userData = { lobeTags, baseColors: [...colors] };
             hemisphereGeometries.push(geo);
 
-            // Capa 1: Superficie sólida cortical anatómica (PBR con reflejos y rugosidad biológica)
             const solidMat = new THREE.MeshStandardMaterial({
+                map: biologicalCortexTex,
+                bumpMap: biologicalBumpTex,
+                bumpScale: 0.32,
+                roughness: 0.34,
+                metalness: 0.02,
                 vertexColors: true,
-                roughness: 0.38,
-                metalness: 0.15,
-                emissive: new THREE.Color(0x061124),
-                emissiveIntensity: 0.35
+                emissive: new THREE.Color(0x120707),
+                emissiveIntensity: 0.14
             });
             const mesh = new THREE.Mesh(geo, solidMat);
             brainRoot.add(mesh);
             cortexMeshes.push(mesh);
-
-            // Capa 2: Malla sináptica holográfica brillante sobrepuesta en la corteza
-            const wireMat = new THREE.MeshBasicMaterial({
-                color: 0x22d3ee,
-                wireframe: true,
-                transparent: true,
-                opacity: 0.16,
-                blending: THREE.AdditiveBlending
-            });
-            const wireMesh = new THREE.Mesh(geo, wireMat);
-            wireMesh.scale.set(1.014, 1.014, 1.014);
-            brainRoot.add(wireMesh);
+            hemisphereMeshes.push(mesh);
         };
 
-        // Generar ambos hemisferios cerebrales
         createHemisphere(false); // Hemisferio Izquierdo
         createHemisphere(true);  // Hemisferio Derecho
 
-        // 4. HEMISFERIOS CEREBELOSOS (Cerebelo con folia transversal estriada)
-        [-1, 1].forEach(sideSign => {
-            const cerGeo = new THREE.SphereGeometry(1.05, 48, 36);
+        // 5. CEREBELO REALISTA (Hemisferios cerebelosos + Vermis central con folias finas)
+        const createCerebellumPart = (xPos, scaleX, scaleY, scaleZ) => {
+            const cerGeo = new THREE.SphereGeometry(0.98, 48, 36);
             const cerPos = cerGeo.attributes.position;
             const cV = new THREE.Vector3();
             for (let i = 0; i < cerPos.count; i++) {
                 cV.fromBufferAttribute(cerPos, i);
-                cV.x *= 1.25;
-                cV.z *= 0.9;
-                // Estrías transversales de la folia cerebelosa
-                const folia = Math.sin(cV.y * 32.0) * 0.08;
-                cV.x += folia * 0.4;
-                cV.z += folia * 0.5;
+                cV.x *= scaleX;
+                cV.y *= scaleY;
+                cV.z *= scaleZ;
+                const folia = Math.sin(cV.y * 38.0) * 0.045;
+                cV.z += folia * 0.65;
+                cV.x += folia * 0.3;
                 cerPos.setXYZ(i, cV.x, cV.y, cV.z);
             }
             cerGeo.computeVertexNormals();
 
             const cerMat = new THREE.MeshStandardMaterial({
                 color: lobeColors.cerebelo,
-                roughness: 0.45,
-                metalness: 0.1,
-                emissive: new THREE.Color(0x062818),
-                emissiveIntensity: 0.4
+                map: biologicalCortexTex,
+                bumpMap: biologicalBumpTex,
+                bumpScale: 0.22,
+                roughness: 0.38,
+                metalness: 0.02,
+                emissive: new THREE.Color(0x120707),
+                emissiveIntensity: 0.14
             });
             const cerMesh = new THREE.Mesh(cerGeo, cerMat);
-            cerMesh.position.set(sideSign * 1.22, -2.35, -1.85);
+            cerMesh.position.set(xPos, -2.18, -1.78);
             cerMesh.userData = { isCerebelo: true };
             brainRoot.add(cerMesh);
             cortexMeshes.push(cerMesh);
-        });
+        };
+        createCerebellumPart(-1.12, 1.18, 0.88, 0.92);
+        createCerebellumPart(1.12, 1.18, 0.88, 0.92);
+        createCerebellumPart(0, 0.45, 0.82, 0.86); // Vermis cerebelosa
 
-        // 5. TRONCO ENCEFÁLICO (Brainstem vertical)
-        const stemGeo = new THREE.CylinderGeometry(0.55, 0.42, 2.2, 32);
+        // 6. TRONCO ENCEFÁLICO ESCULPIDO (Mesencéfalo, Protuberancia anular y Bulbo raquídeo)
+        const stemPoints = [
+            new THREE.Vector2(0.01, -1.4),
+            new THREE.Vector2(0.32, -1.2),
+            new THREE.Vector2(0.42, -0.7),
+            new THREE.Vector2(0.58, -0.2), // Protuberancia (Pons)
+            new THREE.Vector2(0.62, 0.25),
+            new THREE.Vector2(0.50, 0.75),
+            new THREE.Vector2(0.54, 1.15),
+            new THREE.Vector2(0.01, 1.25)
+        ];
+        const stemGeo = new THREE.LatheGeometry(stemPoints, 32);
         const stemMat = new THREE.MeshStandardMaterial({
             color: lobeColors.tronco,
-            roughness: 0.5,
-            metalness: 0.1,
-            emissive: new THREE.Color(0x0a101d),
-            emissiveIntensity: 0.3
+            bumpMap: biologicalBumpTex,
+            bumpScale: 0.05,
+            roughness: 0.44,
+            metalness: 0.02,
+            emissive: new THREE.Color(0x0c0908),
+            emissiveIntensity: 0.12
         });
         const stemMesh = new THREE.Mesh(stemGeo, stemMat);
-        stemMesh.position.set(0, -2.6, -0.6);
-        stemMesh.rotation.x = -0.15;
+        stemMesh.position.set(0, -2.55, -0.58);
+        stemMesh.rotation.x = -0.18;
         brainRoot.add(stemMesh);
 
-        // 6. CUERPO CALLOSO Y TRACTOS SINÁPTICOS INTERHEMISFÉRICOS
-        const tractsGroup = new THREE.Group();
-        for (let i = 0; i < 16; i++) {
-            const u = i / 15;
-            const curve = new THREE.CatmullRomCurve3([
-                new THREE.Vector3(-0.9, -0.2 + Math.sin(u * Math.PI) * 0.8, -1.2 + u * 2.4),
-                new THREE.Vector3(0, 0.4 + Math.sin(u * Math.PI) * 1.2, -1.2 + u * 2.4),
-                new THREE.Vector3(0.9, -0.2 + Math.sin(u * Math.PI) * 0.8, -1.2 + u * 2.4)
+        // 7. ESTRUCTURAS INTERNAS REALISTAS (Cuerpo Calloso + Hipocampo & Amígdala)
+        const callosoCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, -0.15, 1.35),  // Rodilla anterior
+            new THREE.Vector3(0, 0.55, 0.65),
+            new THREE.Vector3(0, 0.68, -0.15),  // Cuerpo
+            new THREE.Vector3(0, 0.35, -1.05),  // Esplenio posterior
+            new THREE.Vector3(0, -0.05, -1.25)
+        ]);
+        const callosoGeo = new THREE.TubeGeometry(callosoCurve, 40, 0.28, 16, false);
+        callosoGeo.scale(2.1, 0.75, 1.0);
+        const callosoMat = new THREE.MeshStandardMaterial({
+            color: 0xe8d9c7,
+            roughness: 0.42,
+            metalness: 0.02,
+            emissive: new THREE.Color(0x000000),
+            emissiveIntensity: 0.0
+        });
+        const callosoMesh = new THREE.Mesh(callosoGeo, callosoMat);
+        callosoMesh.userData = { isCalloso: true };
+        brainRoot.add(callosoMesh);
+
+        const hipocampoMeshes = [];
+        [-1, 1].forEach(side => {
+            const hipoCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(side * 1.15, -0.95, 0.55),
+                new THREE.Vector3(side * 1.35, -0.78, -0.05),
+                new THREE.Vector3(side * 1.18, -0.35, -0.65),
+                new THREE.Vector3(side * 0.75, 0.12, -0.85)
             ]);
-            const pts = curve.getPoints(24);
-            const tractGeo = new THREE.BufferGeometry().setFromPoints(pts);
-            const tractMat = new THREE.LineBasicMaterial({
-                color: 0x38BDF8,
-                transparent: true,
-                opacity: 0.5,
-                blending: THREE.AdditiveBlending
+            const hipoGeo = new THREE.TubeGeometry(hipoCurve, 28, 0.16, 12, false);
+            const hipoMat = new THREE.MeshStandardMaterial({
+                color: 0xd98780,
+                roughness: 0.36,
+                metalness: 0.02,
+                emissive: new THREE.Color(0x18080a),
+                emissiveIntensity: 0.18
             });
-            tractsGroup.add(new THREE.Line(tractGeo, tractMat));
-        }
-        brainRoot.add(tractsGroup);
+            const hipoMesh = new THREE.Mesh(hipoGeo, hipoMat);
+            hipoMesh.userData = { isHipocampo: true };
+            brainRoot.add(hipoMesh);
+            hipocampoMeshes.push(hipoMesh);
 
-        // 7. IMPULSOS ELÉCTRICOS SINÁPTICOS (Action Potentials en 3D)
-        const sparkCount = 48;
-        const sparkPositions = new Float32Array(sparkCount * 3);
-        const sparkVelocities = [];
-        for (let k = 0; k < sparkCount; k++) {
-            const rad = 2.7 + Math.random() * 0.5;
-            const th = Math.random() * Math.PI * 2;
-            const ph = Math.random() * Math.PI;
-            sparkPositions[k * 3] = rad * Math.sin(ph) * Math.cos(th);
-            sparkPositions[k * 3 + 1] = rad * Math.cos(ph);
-            sparkPositions[k * 3 + 2] = rad * Math.sin(ph) * Math.sin(th) * 1.3;
-            sparkVelocities.push({
-                th, ph,
-                speedTh: (Math.random() - 0.5) * 0.02,
-                speedPh: (Math.random() - 0.5) * 0.02
-            });
-        }
-        const sparkGeo = new THREE.BufferGeometry();
-        sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPositions, 3));
-        const sparkMat = new THREE.PointsMaterial({
-            color: 0xFFFFFF,
-            size: 0.16,
-            transparent: true,
-            opacity: 0.9,
-            blending: THREE.AdditiveBlending
-        });
-        const sparkPoints = new THREE.Points(sparkGeo, sparkMat);
-        brainRoot.add(sparkPoints);
-
-        // 8. PEDESTAL HOLOGRÁFICO Y RADAR DE PISO (Y = -4.5)
-        const floorGroup = new THREE.Group();
-        floorGroup.position.y = -4.2;
-
-        [2.5, 4.2, 5.8].forEach((r, idx) => {
-            const ringGeo = new THREE.RingGeometry(r - 0.02, r, 64);
-            const ringMat = new THREE.MeshBasicMaterial({
-                color: 0x22D3EE,
-                transparent: true,
-                opacity: 0.18 - idx * 0.04,
-                side: THREE.DoubleSide
-            });
-            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-            ringMesh.rotation.x = Math.PI / 2;
-            floorGroup.add(ringMesh);
+            // Amígdala en el extremo anterior del hipocampo
+            const amygGeo = new THREE.SphereGeometry(0.21, 18, 16);
+            const amygMesh = new THREE.Mesh(amygGeo, hipoMat);
+            amygMesh.position.set(side * 1.12, -0.98, 0.72);
+            amygMesh.userData = { isHipocampo: true };
+            brainRoot.add(amygMesh);
+            hipocampoMeshes.push(amygMesh);
         });
 
-        // Sombra suave proyectada bajo el cerebro
-        const shadowGeo = new THREE.CircleGeometry(3.6, 48);
+        // 8. CONEXIÓN NEURAL FUNCIONAL (Arco anatómico entre región seleccionada y su red educativa)
+        const pathwayGroup = new THREE.Group();
+        brainRoot.add(pathwayGroup);
+
+        const pathwayDefinitions = {
+            frontal: [
+                new THREE.Vector3(-0.65, 0.85, 2.2),
+                new THREE.Vector3(-0.85, 0.45, 1.1),
+                new THREE.Vector3(-1.15, -0.75, 0.15) // Conexión Prefrontal <-> Hipocampo (Memoria de trabajo -> Consolidación)
+            ],
+            broca: [
+                new THREE.Vector3(-2.1, -0.15, 1.15), // Área de Broca
+                new THREE.Vector3(-2.25, 0.45, 0.15), // Fascículo arqueado
+                new THREE.Vector3(-2.2, -0.15, -0.65) // Área de Wernicke
+            ],
+            parietal: [
+                new THREE.Vector3(0.85, 2.05, -0.35),
+                new THREE.Vector3(0.75, 1.45, -1.35),
+                new THREE.Vector3(0.65, 0.35, -2.25) // Conexión Parietal <-> Occipital (Cálculo & Lectura visoespacial)
+            ],
+            temporal: [
+                new THREE.Vector3(-2.15, -0.25, -0.45), // Wernicke / Temporal
+                new THREE.Vector3(-1.85, -0.05, 0.35),
+                new THREE.Vector3(-2.05, -0.15, 1.15)  // Conexión Temporal <-> Broca
+            ],
+            hipocampo: [
+                new THREE.Vector3(-1.15, -0.85, 0.35), // Hipocampo/Amígdala
+                new THREE.Vector3(-0.75, 0.15, 1.25),
+                new THREE.Vector3(-0.6, 0.85, 2.15)    // Eje Límbico-Prefrontal
+            ],
+            occipital: [
+                new THREE.Vector3(-0.65, 0.25, -2.35), // Corteza Visual V1
+                new THREE.Vector3(-1.55, -0.45, -1.45), // Caja de letras (VWFA)
+                new THREE.Vector3(-2.1, -0.2, -0.45)    // Wernicke / Lenguaje
+            ],
+            cerebelo: [
+                new THREE.Vector3(1.1, -2.05, -1.65), // Cerebelo
+                new THREE.Vector3(0.45, -0.95, -0.65),
+                new THREE.Vector3(0.65, 0.85, 1.95)   // Circuito Cerebelo-Prefrontal (Automatización)
+            ],
+            calloso: [
+                new THREE.Vector3(-1.6, 0.6, 0.1),    // Hemisferio Izquierdo
+                new THREE.Vector3(0, 0.72, 0.1),      // Cuerpo Calloso
+                new THREE.Vector3(1.6, 0.6, 0.1)      // Hemisferio Derecho
+            ]
+        };
+
+        const drawFunctionalPathway = (lobeKey) => {
+            while (pathwayGroup.children.length > 0) {
+                const obj = pathwayGroup.children[0];
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) obj.material.dispose();
+                pathwayGroup.remove(obj);
+            }
+            const pts = pathwayDefinitions[lobeKey];
+            if (!pts) return;
+            const curve = new THREE.CatmullRomCurve3(pts);
+            const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.055, 10, false);
+            const hColor = lobeHighlightColors[lobeKey] || lobeHighlightColors.frontal;
+            const tubeMat = new THREE.MeshStandardMaterial({
+                color: hColor,
+                emissive: hColor,
+                emissiveIntensity: 0.75,
+                roughness: 0.25
+            });
+            pathwayGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+
+            // Nodo destino de la conexión funcional
+            const endPt = pts[pts.length - 1];
+            const nodeGeo = new THREE.SphereGeometry(0.11, 14, 14);
+            const nodeMesh = new THREE.Mesh(nodeGeo, tubeMat);
+            nodeMesh.position.copy(endPt);
+            pathwayGroup.add(nodeMesh);
+        };
+
+        // Sombra suave proyectada bajo el cerebro en estudio
+        const shadowGeo = new THREE.CircleGeometry(3.4, 48);
         const shadowMat = new THREE.MeshBasicMaterial({
             color: 0x000000,
             transparent: true,
-            opacity: 0.75,
+            opacity: 0.45,
             side: THREE.DoubleSide
         });
         const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
         shadowMesh.rotation.x = Math.PI / 2;
-        shadowMesh.position.y = 0.01;
-        floorGroup.add(shadowMesh);
-        scene.add(floorGroup);
+        shadowMesh.position.y = -4.05;
+        scene.add(shadowMesh);
 
-        // 9. VARIABLES DE CONTROL DE CÁMARA Y ROTACIÓN
-        let rotX = 0.18;
-        let rotY = -0.45;
-        let targetRotX = 0.18;
-        let targetRotY = -0.45;
-        let targetZoom = 10.8;
-        let autoRotate = true;
+        // 9. PIN INDICADOR ANATÓMICO 3D (Señala la ubicación exacta al hacer clic)
+        const beaconPinGroup = new THREE.Group();
+        beaconPinGroup.visible = false;
+
+        const pinHeadGeo = new THREE.SphereGeometry(0.12, 16, 16);
+        const pinHeadMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            emissive: 0x22d3ee,
+            emissiveIntensity: 1.1,
+            roughness: 0.2
+        });
+        const pinHead = new THREE.Mesh(pinHeadGeo, pinHeadMat);
+        pinHead.position.y = 0.42;
+        beaconPinGroup.add(pinHead);
+
+        const pinStemGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.42, 8);
+        const pinStemMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+        const pinStem = new THREE.Mesh(pinStemGeo, pinStemMat);
+        pinStem.position.y = 0.21;
+        beaconPinGroup.add(pinStem);
+
+        const pinRingGeo = new THREE.RingGeometry(0.09, 0.24, 32);
+        const pinRingMat = new THREE.MeshBasicMaterial({
+            color: 0x22d3ee,
+            transparent: true,
+            opacity: 0.85,
+            side: THREE.DoubleSide
+        });
+        const pinRing = new THREE.Mesh(pinRingGeo, pinRingMat);
+        pinRing.rotation.x = Math.PI / 2;
+        beaconPinGroup.add(pinRing);
+
+        brainRoot.add(beaconPinGroup);
+        let activeBeaconPoint = null;
+
+        // Coordenadas anatómicas representativas para cada región de la lista
+        const defaultLobePositions = {
+            frontal: new THREE.Vector3(-0.65, 0.95, 2.35),
+            broca: new THREE.Vector3(-2.15, -0.15, 1.15),
+            parietal: new THREE.Vector3(0.75, 2.15, -0.45),
+            temporal: new THREE.Vector3(-2.2, -0.25, -0.35),
+            hipocampo: new THREE.Vector3(-1.2, -0.82, 0.2),
+            occipital: new THREE.Vector3(-0.65, 0.25, -2.45),
+            cerebelo: new THREE.Vector3(1.15, -2.1, -1.78),
+            calloso: new THREE.Vector3(0, 0.68, 0.05)
+        };
+
+        // 10. VARIABLES DE CONTROL DE CÁMARA Y ROTACIÓN (SIN GIRO AUTOMÁTICO)
+        let rotX = 0.16;
+        let rotY = -0.42;
+        let targetRotX = 0.16;
+        let targetRotY = -0.42;
+        let targetZoom = 10.6;
+        let autoRotate = false; // El cerebro NO gira solo por defecto
         let isDragging = false;
         let lastX = 0;
         let lastY = 0;
         let pulseTime = -1;
 
-        // 10. RAYCASTER & INTERACCIÓN DE LÓBULOS (HOVER & CLIC NEUROEDUCATIVO)
+        // 11. RAYCASTER & INTERACCIÓN DE LÓBULOS
         const raycaster = new THREE.Raycaster();
         const mouse2D = new THREE.Vector2();
         let hoveredLobe = null;
         let downPos = { x: 0, y: 0 };
 
-        const getIntersectedLobe = (clientX, clientY) => {
+        const updateFloatingCallout = (lobeKey, point3D) => {
+            const callout = document.getElementById('brain-pin-callout');
+            if (!callout || !point3D) return;
+            const article = (window.neuroArticlesData && window.neuroArticlesData[lobeKey]) || window.neuroArticlesData.all;
+            if (!article) return;
+
+            const p = point3D.clone();
+            p.applyMatrix4(brainRoot.matrixWorld);
+            p.project(camera);
+
+            const rect = canvas.getBoundingClientRect();
+            if (rect && rect.width > 0) {
+                const screenX = Math.max(145, Math.min(rect.width - 145, (p.x * 0.5 + 0.5) * rect.width));
+                const screenY = Math.max(150, Math.min(rect.height - 20, (-(p.y * 0.5) + 0.5) * rect.height));
+                callout.style.left = `${screenX}px`;
+                callout.style.top = `${screenY - 14}px`;
+                callout.style.display = 'block';
+            }
+
+            callout.innerHTML = `
+                <div class="callout-header">
+                    <span class="callout-beacon-dot" style="background: ${article.color}; box-shadow: 0 0 10px ${article.color};"></span>
+                    <h4 class="callout-lobe-title">${article.lobe}</h4>
+                </div>
+                <div class="callout-processes-text" style="margin-bottom:6px;">
+                    <strong style="color: ${article.color}; font-size: 10.5px; text-transform: uppercase;">Proceso cognitivo:</strong> ${article.cognitiveProcessShort || article.badge}
+                </div>
+                <div class="callout-processes-text" style="margin-bottom:10px;">
+                    <strong style="color: #34D399; font-size: 10.5px; text-transform: uppercase;">Conexión educativa:</strong> ${article.educationConnectionShort || ''}
+                </div>
+                <button class="callout-read-btn" onclick="app.openNeuroArticle('${lobeKey}')">
+                    <i class="ph-bold ph-book-open"></i> Ver Detalle Científico
+                </button>
+            `;
+        };
+
+        const getIntersectedHit = (clientX, clientY) => {
             const rect = canvas.getBoundingClientRect();
             if (!rect || rect.width === 0 || rect.height === 0) return null;
             mouse2D.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -3208,25 +3732,26 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
             const intersects = raycaster.intersectObjects(cortexMeshes, true);
             if (intersects && intersects.length > 0) {
                 const hit = intersects[0];
+                let lobe = 'frontal';
                 if (hit.object.userData && hit.object.userData.isCerebelo) {
-                    return 'cerebelo';
+                    lobe = 'cerebelo';
+                } else {
+                    const geo = hit.object.geometry;
+                    if (geo && geo.userData && geo.userData.lobeTags && hit.face) {
+                        lobe = geo.userData.lobeTags[hit.face.a] || 'frontal';
+                    }
                 }
-                const geo = hit.object.geometry;
-                if (geo && geo.userData && geo.userData.lobeTags && hit.face) {
-                    const lobe = geo.userData.lobeTags[hit.face.a];
-                    if (lobe) return lobe;
-                }
-                const point = hit.point;
-                if (point.z > 0.8 && point.y > -0.8) return 'frontal';
-                if (point.z <= 0.8 && point.z > -1.2 && point.y > 0.3) return 'parietal';
-                if (point.z <= -1.2 && point.y > -1.35) return 'occipital';
-                if (Math.abs(point.x) > 1.35) return 'temporal';
-                return 'frontal';
+                const normal = hit.face ? hit.face.normal.clone() : new THREE.Vector3(0, 1, 0);
+                return { lobe, point: hit.point, normal };
             }
             return null;
         };
 
-        // Listeners interactivos de arrastre del ratón / touch
+        const getIntersectedLobe = (clientX, clientY) => {
+            const res = getIntersectedHit(clientX, clientY);
+            return res ? res.lobe : null;
+        };
+
         const onDown = (e) => {
             isDragging = true;
             lastX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
@@ -3250,14 +3775,10 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                 targetRotX += dy * 0.007;
                 targetRotX = Math.max(-1.1, Math.min(1.1, targetRotX));
             } else {
-                // Detección de zona sobre la que se posa el cursor (Hover)
                 const detectedLobe = getIntersectedLobe(curX, curY);
                 if (detectedLobe && detectedLobe !== hoveredLobe) {
                     hoveredLobe = detectedLobe;
                     canvas.style.cursor = 'pointer';
-                    if (window.app && window.app.updateCognitivePanel) {
-                        window.app.updateCognitivePanel(detectedLobe, false);
-                    }
                 } else if (!detectedLobe && hoveredLobe) {
                     hoveredLobe = null;
                     canvas.style.cursor = 'grab';
@@ -3272,11 +3793,26 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
             isDragging = false;
             canvas.style.cursor = 'grab';
 
-            // Si fue un clic (sin arrastre mayor a 6px), enfocar la zona seleccionada
             if (dist < 6) {
-                const clickedLobe = getIntersectedLobe(upX, upY);
-                if (clickedLobe && window.app && window.app.focusBrainLobe) {
-                    window.app.focusBrainLobe(clickedLobe);
+                const hitRes = getIntersectedHit(upX, upY);
+                if (hitRes && hitRes.lobe) {
+                    const { lobe, point, normal } = hitRes;
+                    activeBeaconPoint = point.clone();
+                    beaconPinGroup.position.copy(point);
+                    if (normal) {
+                        beaconPinGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+                    }
+                    beaconPinGroup.visible = true;
+
+                    const hColor = lobeHighlightColors[lobe] || lobeHighlightColors.frontal;
+                    pinHeadMat.emissive.copy(hColor);
+                    pinStemMat.color.copy(hColor);
+                    pinRingMat.color.copy(hColor);
+
+                    updateFloatingCallout(lobe, point);
+                    if (window.app && window.app.focusBrainLobe) {
+                        window.app.focusBrainLobe(lobe, true);
+                    }
                 }
             }
         };
@@ -3302,7 +3838,6 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         canvas.addEventListener('dblclick', onDblClick);
         canvas.addEventListener('wheel', onWheel, { passive: false });
 
-        // Redimensionamiento responsivo
         const onResize = () => {
             const dims = getDims();
             camera.aspect = dims.w / dims.h;
@@ -3311,8 +3846,18 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         };
         window.addEventListener('resize', onResize);
 
-        // 10. FUNCIÓN PARA ILUMINAR / ENFOCAR LÓBULO ESPECÍFICO EN 3D
-        const updateLobeFocusIn3D = (lobeKey) => {
+        // 12. ENFOCAR ESTRUCTURA ANATÓMICA EN 3D (INCLUYENDO ESTRUCTURAS INTERNAS)
+        const updateLobeFocusIn3D = (lobeKey, keepCurrentPin = false) => {
+            const isDeepStructure = (lobeKey === 'hipocampo' || lobeKey === 'calloso');
+
+            // Si es estructura interna, hacer semitransparente la corteza externa para ver su ubicación real
+            hemisphereMeshes.forEach(mesh => {
+                mesh.material.transparent = isDeepStructure;
+                mesh.material.opacity = isDeepStructure ? 0.24 : 1.0;
+                mesh.material.depthWrite = !isDeepStructure;
+                mesh.material.needsUpdate = true;
+            });
+
             hemisphereGeometries.forEach(geo => {
                 const colorAttr = geo.attributes.color;
                 const { lobeTags, baseColors } = geo.userData;
@@ -3323,37 +3868,90 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                     const isTarget = (lobeKey === 'all' || tag === lobeKey);
                     const idx = i * 3;
 
-                    if (isTarget) {
-                        // Resaltar con brillo intenso
-                        const boost = lobeKey === 'all' ? 1.0 : 1.45;
-                        colors[idx] = Math.min(1.0, baseColors[idx] * boost);
-                        colors[idx + 1] = Math.min(1.0, baseColors[idx + 1] * boost);
-                        colors[idx + 2] = Math.min(1.0, baseColors[idx + 2] * boost);
+                    if (lobeKey === 'all' || isDeepStructure) {
+                        colors[idx] = baseColors[idx];
+                        colors[idx + 1] = baseColors[idx + 1];
+                        colors[idx + 2] = baseColors[idx + 2];
+                    } else if (isTarget) {
+                        const hColor = lobeHighlightColors[tag] || lobeHighlightColors.frontal;
+                        colors[idx] = Math.min(1.0, baseColors[idx] * 0.62 + hColor.r * 0.45);
+                        colors[idx + 1] = Math.min(1.0, baseColors[idx + 1] * 0.62 + hColor.g * 0.45);
+                        colors[idx + 2] = Math.min(1.0, baseColors[idx + 2] * 0.62 + hColor.b * 0.45);
                     } else {
-                        // Atenuar lóbulos no seleccionados
-                        colors[idx] = lobeColors.dimmed.r;
-                        colors[idx + 1] = lobeColors.dimmed.g;
-                        colors[idx + 2] = lobeColors.dimmed.b;
+                        colors[idx] = baseColors[idx] * 0.55;
+                        colors[idx + 1] = baseColors[idx + 1] * 0.55;
+                        colors[idx + 2] = baseColors[idx + 2] * 0.55;
                     }
                 }
                 colorAttr.needsUpdate = true;
             });
 
-            // Actualizar material del cerebelo
+            // Cerebelo
             cortexMeshes.forEach(m => {
                 if (m.userData && m.userData.isCerebelo) {
+                    m.material.transparent = isDeepStructure;
+                    m.material.opacity = isDeepStructure ? 0.3 : 1.0;
                     if (lobeKey === 'all' || lobeKey === 'cerebelo') {
-                        m.material.color.copy(lobeColors.cerebelo);
-                        m.material.emissive.set(0x062818);
+                        m.material.color.copy(lobeKey === 'cerebelo' ? lobeHighlightColors.cerebelo : lobeColors.cerebelo);
+                        m.material.emissive.set(lobeKey === 'cerebelo' ? 0x064e3b : 0x120707);
+                        m.material.emissiveIntensity = lobeKey === 'cerebelo' ? 0.45 : 0.14;
                     } else {
-                        m.material.color.copy(lobeColors.dimmed);
-                        m.material.emissive.set(0x020610);
+                        m.material.color.copy(lobeColors.cerebelo).multiplyScalar(0.6);
+                        m.material.emissive.set(0x0a0404);
+                        m.material.emissiveIntensity = 0.08;
                     }
                 }
             });
+
+            // Resaltar Hipocampo o Cuerpo Calloso si fueron seleccionados
+            hipocampoMeshes.forEach(hm => {
+                if (lobeKey === 'hipocampo') {
+                    hm.material.color.set(0xF472B6);
+                    hm.material.emissive.set(0xbe185d);
+                    hm.material.emissiveIntensity = 0.7;
+                } else {
+                    hm.material.color.set(0xd98780);
+                    hm.material.emissive.set(0x18080a);
+                    hm.material.emissiveIntensity = 0.18;
+                }
+            });
+
+            if (lobeKey === 'calloso') {
+                callosoMat.color.set(0xA78BFA);
+                callosoMat.emissive.set(0x6d28d9);
+                callosoMat.emissiveIntensity = 0.7;
+            } else {
+                callosoMat.color.set(0xe8d9c7);
+                callosoMat.emissive.set(0x000000);
+                callosoMat.emissiveIntensity = 0.0;
+            }
+
+            // Dibujar ruta de conexión funcional educativa
+            drawFunctionalPathway(lobeKey);
+
+            // Actualizar pin indicador de ubicación
+            if (lobeKey === 'all') {
+                beaconPinGroup.visible = false;
+                activeBeaconPoint = null;
+                const callout = document.getElementById('brain-pin-callout');
+                if (callout) callout.style.display = 'none';
+            } else if (!keepCurrentPin && defaultLobePositions[lobeKey]) {
+                const defPos = defaultLobePositions[lobeKey];
+                activeBeaconPoint = defPos.clone();
+                beaconPinGroup.position.copy(defPos);
+                beaconPinGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), defPos.clone().normalize());
+                beaconPinGroup.visible = true;
+
+                const hColor = lobeHighlightColors[lobeKey] || lobeHighlightColors.frontal;
+                pinHeadMat.emissive.copy(hColor);
+                pinStemMat.color.copy(hColor);
+                pinRingMat.color.copy(hColor);
+
+                updateFloatingCallout(lobeKey, defPos);
+            }
         };
 
-        // 11. BUCLE DE RENDERIZADO WEBGL (60 FPS)
+        // 13. BUCLE DE RENDERIZADO WEBGL (SIN AUTO-ROTACIÓN)
         let clock = new THREE.Clock();
 
         const animate = () => {
@@ -3368,46 +3966,51 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
             const dt = clock.getDelta();
             const elapsed = clock.getElapsedTime();
 
-            // Auto-rotación holográfica si el usuario no está arrastrando
             if (autoRotate && !isDragging) {
-                targetRotY += 0.0035;
+                targetRotY += 0.003;
             }
 
-            // Damping suave cinético
-            rotX += (targetRotX - rotX) * 0.08;
-            rotY += (targetRotY - rotY) * 0.08;
+            rotX += (targetRotX - rotX) * 0.1;
+            rotY += (targetRotY - rotY) * 0.1;
             camera.position.z += (targetZoom - camera.position.z) * 0.1;
 
             brainRoot.rotation.x = rotX;
             brainRoot.rotation.y = rotY;
+            brainRoot.updateMatrixWorld();
 
-            // Animación de chispas sinápticas (Action Potentials)
-            const posArr = sparkGeo.attributes.position.array;
-            for (let k = 0; k < sparkCount; k++) {
-                const vel = sparkVelocities[k];
-                vel.th += vel.speedTh;
-                vel.ph += vel.speedPh;
-                const rad = 2.85 + Math.sin(elapsed * 3.0 + k) * 0.15;
-                posArr[k * 3] = rad * Math.sin(vel.ph) * Math.cos(vel.th);
-                posArr[k * 3 + 1] = rad * Math.cos(vel.ph);
-                posArr[k * 3 + 2] = rad * Math.sin(vel.ph) * Math.sin(vel.th) * 1.32;
+            if (activeBeaconPoint && beaconPinGroup.visible) {
+                const callout = document.getElementById('brain-pin-callout');
+                if (callout && callout.style.display !== 'none') {
+                    const p = activeBeaconPoint.clone();
+                    p.applyMatrix4(brainRoot.matrixWorld);
+                    p.project(camera);
+                    const rect = canvas.getBoundingClientRect();
+                    if (rect && rect.width > 0) {
+                        const sx = Math.max(145, Math.min(rect.width - 145, (p.x * 0.5 + 0.5) * rect.width));
+                        const sy = Math.max(150, Math.min(rect.height - 20, (-(p.y * 0.5) + 0.5) * rect.height));
+                        callout.style.left = `${sx}px`;
+                        callout.style.top = `${sy - 14}px`;
+                    }
+                }
+
+                const ringPulse = 1.0 + Math.sin(elapsed * 4.0) * 0.22;
+                pinRing.scale.set(ringPulse, ringPulse, ringPulse);
+                pinRingMat.opacity = 0.5 + Math.sin(elapsed * 4.0) * 0.3;
             }
-            sparkGeo.attributes.position.needsUpdate = true;
 
-            // Manejo de onda de pulso sináptico concéntrico
             if (pulseTime >= 0) {
                 pulseTime += dt * 2.2;
-                const flash = Math.sin(pulseTime * Math.PI) * 0.8;
+                const flash = Math.sin(pulseTime * Math.PI) * 0.5;
                 cortexMeshes.forEach(m => {
                     if (m.material && m.material.emissiveIntensity !== undefined) {
-                        m.material.emissiveIntensity = 0.35 + Math.max(0, flash);
+                        m.material.emissiveIntensity = 0.14 + Math.max(0, flash);
                     }
                 });
                 if (pulseTime >= 1.0) {
                     pulseTime = -1;
                     cortexMeshes.forEach(m => {
                         if (m.material && m.material.emissiveIntensity !== undefined) {
-                            m.material.emissiveIntensity = 0.35;
+                            m.material.emissiveIntensity = 0.14;
                         }
                     });
                 }
@@ -3432,7 +4035,6 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
 
         window._brainThreeInstance.animId = requestAnimationFrame(animate);
 
-        // Inicializar panel cognitivo con la visión global
         setTimeout(() => {
             if (window.app && window.app.focusBrainLobe) {
                 window.app.focusBrainLobe('all');
@@ -3449,10 +4051,10 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         }
     };
 
-    // Alternar auto-rotación del cerebro 3D
+    // Alternar auto-rotación del cerebro 3D (apagado por defecto)
     window.app.toggleBrainAutoRotate = () => {
         try { playSound('click'); } catch(e) {}
-        let isAuto = true;
+        let isAuto = false;
         if (window._brainThreeInstance) {
             isAuto = window._brainThreeInstance.toggleAutoRotate();
         }
@@ -3474,8 +4076,8 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
     window.app.resetBrainView = () => {
         try { playSound('click'); } catch(e) {}
         if (window._brainThreeInstance) {
-            window._brainThreeInstance.setTargetRot(0.18, -0.45);
-            window._brainThreeInstance.setZoom(10.8);
+            window._brainThreeInstance.setTargetRot(0.16, -0.42);
+            window._brainThreeInstance.setZoom(10.6);
         }
         window.app.focusBrainLobe('all');
     };
@@ -3493,7 +4095,7 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         }
     };
 
-    // Actualizar Panel de Procesos Cognitivos y Neuroeducación
+    // Actualizar Panel de Ubicación, Procesos Cognitivos y Conexión Educativa
     window.app.updateCognitivePanel = (lobeKey, isFixed = false) => {
         const article = (window.neuroArticlesData && window.neuroArticlesData[lobeKey]) || window.neuroArticlesData.all;
         if (!article) return;
@@ -3520,9 +4122,17 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                 </button>
             </div>
 
+            ${article.location ? `
+                <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px 16px;">
+                    <span style="font-size: 11px; font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 1px; color: #FBBF24; font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                        <i class="ph-bold ph-map-pin"></i> Ubicación Anatómica en el Cerebro
+                    </span>
+                    <p style="font-size: 13px; color: #F8FAFC; line-height: 1.45; margin: 0;">${article.location}</p>
+                </div>
+            ` : ''}
+
             <!-- Grilla de Procesos Cognitivos Básicos y Avanzados -->
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
-                <!-- Procesos Cognitivos Básicos -->
                 <div style="background: rgba(8, 13, 27, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 16px;">
                     <span style="font-size: 11px; font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 1px; color: var(--color-cyan); font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
                         <i class="ph-bold ph-waveform"></i> Procesos Cognitivos Básicos
@@ -3532,7 +4142,6 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                     </p>
                 </div>
 
-                <!-- Procesos Cognitivos Avanzados / Superiores -->
                 <div style="background: rgba(8, 13, 27, 0.65); border: 1px solid rgba(192, 132, 252, 0.25); border-radius: 14px; padding: 14px 16px;">
                     <span style="font-size: 11px; font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 1px; color: #C084FC; font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
                         <i class="ph-bold ph-cpu"></i> Procesos Cognitivos Superiores
@@ -3543,10 +4152,10 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
                 </div>
             </div>
 
-            <!-- Aplicación Neuroeducativa en Aula -->
+            <!-- Conexión con Educación y Aplicación en el Aula -->
             <div style="background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgba(37, 99, 235, 0.04)); border: 1px solid rgba(34, 211, 238, 0.25); border-radius: 14px; padding: 14px 16px;">
-                <span style="font-size: 11px; font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 1px; color: var(--color-cyan); font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                    <i class="ph-bold ph-chalkboard-teacher"></i> Aplicación Neuroeducativa en el Aula
+                <span style="font-size: 11px; font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 1px; color: #34D399; font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                    <i class="ph-bold ph-chalkboard-teacher"></i> Conexión con la Educación y Aplicación en el Aula
                 </span>
                 <p style="font-size: 13px; color: #E2E8F0; line-height: 1.5; margin: 0;">
                     ${article.classroomApplication}
@@ -3555,37 +4164,44 @@ Puedo guiarte en el desarrollo de competencias educativas, liderazgo, empleabili
         `;
     };
 
-    // Enfocar lóbulo cerebral específico e iluminar sus conexiones en 3D
-    window.app.focusBrainLobe = (lobeKey) => {
+    // Enfocar estructura cerebral específica, mostrar su ubicación y su conexión educativa/cognitiva
+    window.app.focusBrainLobe = (lobeKey, fromDirectClick = false) => {
         try { playSound('click'); } catch(e) {}
         window._currentBrainLobe = lobeKey;
 
-        // Actualizar estado activo en botones
-        const buttons = document.querySelectorAll('.brain-lobe-btn');
-        buttons.forEach(btn => {
-            if (btn.getAttribute('data-lobe') === lobeKey) btn.classList.add('active');
-            else btn.classList.remove('active');
+        // Actualizar estado activo en la lista interactiva
+        const items = document.querySelectorAll('.brain-region-item, .brain-lobe-btn');
+        items.forEach(item => {
+            if (item.getAttribute('data-lobe') === lobeKey) item.classList.add('active');
+            else item.classList.remove('active');
         });
 
-        // Orientar el cerebro 3D e iluminar el lóbulo seleccionado
+        // Orientar el cerebro 3D hacia la ubicación exacta de la región (sin rotación automática continua)
         if (window._brainThreeInstance) {
-            window._brainThreeInstance.updateLobeFocus(lobeKey);
-            if (lobeKey === 'all') {
-                window._brainThreeInstance.setTargetRot(0.18, -0.45);
-            } else if (lobeKey === 'frontal') {
-                window._brainThreeInstance.setTargetRot(0.04, 0.0);
-            } else if (lobeKey === 'parietal') {
-                window._brainThreeInstance.setTargetRot(0.55, -0.2);
-            } else if (lobeKey === 'temporal') {
-                window._brainThreeInstance.setTargetRot(0.05, 1.55);
-            } else if (lobeKey === 'occipital') {
-                window._brainThreeInstance.setTargetRot(0.18, Math.PI);
-            } else if (lobeKey === 'cerebelo') {
-                window._brainThreeInstance.setTargetRot(-0.45, 2.8);
+            window._brainThreeInstance.updateLobeFocus(lobeKey, fromDirectClick);
+            if (!fromDirectClick) {
+                if (lobeKey === 'all') {
+                    window._brainThreeInstance.setTargetRot(0.16, -0.42);
+                } else if (lobeKey === 'frontal') {
+                    window._brainThreeInstance.setTargetRot(0.08, 0.35);
+                } else if (lobeKey === 'broca') {
+                    window._brainThreeInstance.setTargetRot(0.05, 1.15);
+                } else if (lobeKey === 'parietal') {
+                    window._brainThreeInstance.setTargetRot(0.58, -0.25);
+                } else if (lobeKey === 'temporal') {
+                    window._brainThreeInstance.setTargetRot(0.06, 1.52);
+                } else if (lobeKey === 'hipocampo') {
+                    window._brainThreeInstance.setTargetRot(0.14, 1.18);
+                } else if (lobeKey === 'occipital') {
+                    window._brainThreeInstance.setTargetRot(0.18, Math.PI - 0.25);
+                } else if (lobeKey === 'cerebelo') {
+                    window._brainThreeInstance.setTargetRot(-0.42, 2.75);
+                } else if (lobeKey === 'calloso') {
+                    window._brainThreeInstance.setTargetRot(0.22, 0.78);
+                }
             }
         }
 
-        // Actualizar panel cognitivo
         window.app.updateCognitivePanel(lobeKey, true);
     };
 

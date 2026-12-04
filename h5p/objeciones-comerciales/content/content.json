@@ -1,0 +1,81 @@
+{
+  "introPage": {
+    "showIntroPage": true,
+    "title": "Simulación H5P: Manejo de Objeciones en Venta Consultiva",
+    "introduction": "<p>Entrena tu criterio comercial respondiendo escenarios reales de clientes B2B y B2C aplicando escucha activa, diagnóstico de valor y cierre consultivo.</p>",
+    "startButtonText": "Iniciar Simulación Comercial"
+  },
+  "progressType": "dots",
+  "passPercentage": 70,
+  "questions": [
+    {
+      "library": "H5P.MultiChoice 1.16",
+      "params": {
+        "question": "<p>Un cliente dice: <em>«Tu solución educativa me interesa, pero es más cara que la competencia»</em>. ¿Cuál es la primera respuesta consultiva recomendada?</p>",
+        "answers": [
+          {
+            "text": "Validar su punto y explorar qué criterio de valor o retorno espera comparar antes de hablar de descuento",
+            "correct": true,
+            "tipsAndFeedback": {
+              "chosenFeedback": "¡Correcto! Indagar primero evita bajar el precio innecesariamente y reenfoca la conversación en el ROI y el impacto."
+            }
+          },
+          {
+            "text": "Ofrecer inmediatamente un 25% de descuento para no perder la venta",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "Ceder margen de inmediato erosiona el valor percibido y no resuelve dudas reales sobre la solución."
+            }
+          },
+          {
+            "text": "Criticar directamente la calidad del competidor",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "Atacar a la competencia genera desconfianza y desvía el foco de las necesidades del cliente."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "library": "H5P.MultiChoice 1.16",
+      "params": {
+        "question": "<p>Durante una llamada de descubrimiento comercial, ¿qué proporción escucha/habla favorece un diagnóstico efectivo de necesidades?</p>",
+        "answers": [
+          {
+            "text": "Escuchar activamente ~60-70% del tiempo formulando preguntas abiertas de impacto",
+            "correct": true,
+            "tipsAndFeedback": {
+              "chosenFeedback": "¡Exacto! En la venta consultiva, las preguntas estratégicas descubren el dolor real del cliente antes de presentar la oferta."
+            }
+          },
+          {
+            "text": "Presentar el catálogo completo durante el 90% de la reunión",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "Un monólogo de características sin diagnóstico reduce drásticamente la tasa de conversión."
+            }
+          },
+          {
+            "text": "Enviar el precio en los primeros 30 segundos sin calificar",
+            "correct": false,
+            "tipsAndFeedback": {
+              "chosenFeedback": "Sin contexto de valor previo, el cliente evaluará solo por precio."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "library": "H5P.TrueFalse 1.8",
+      "params": {
+        "question": "<p>Verdadero o Falso: Toda objeción al final de una presentación suele indicar falta de claridad en el valor percibido, urgencia o confianza, más que un rechazo definitivo.</p>",
+        "correct": "true",
+        "behaviour": {
+          "feedbackOnCorrect": "¡Verdadero! Una objeción es una solicitud implícita de más información o seguridad para tomar la decisión.",
+          "feedbackOnWrong": "Es verdadero: abordar la objeción con empatía y evidencia abre la puerta al cierre."
+        }
+      }
+    }
+  ]
+}

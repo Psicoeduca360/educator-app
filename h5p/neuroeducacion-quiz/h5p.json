@@ -1,0 +1,12 @@
+{
+  "title": "Neuroeducación y Procesos Cognitivos en el Aula",
+  "language": "es",
+  "mainLibrary": "H5P.QuestionSet",
+  "embedTypes": ["div", "iframe"],
+  "license": "CC BY-SA",
+  "preloadedDependencies": [
+    { "machineName": "H5P.QuestionSet", "majorVersion": 1, "minorVersion": 20 },
+    { "machineName": "H5P.MultiChoice", "majorVersion": 1, "minorVersion": 16 },
+    { "machineName": "H5P.TrueFalse", "majorVersion": 1, "minorVersion": 8 }
+  ]
+}
